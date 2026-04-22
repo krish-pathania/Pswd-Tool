@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Password Security Tool</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI';
+        background: linear-gradient(135deg, #0f172a, #020617);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: #111827;
+        padding: 30px;
+        border-radius: 15px;
+        width: 400px;
+        box-shadow: 0 0 25px rgba(0,255,255,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: cyan;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    .options {
+        margin-bottom: 15px;
+    }
+
+    .options label {
+        display: block;
+        margin: 5px 0;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        background: cyan;
+        color: black;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background: #00e6e6;
+    }
+
+    .strength {
+        margin-top: 15px;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .bar {
+        height: 8px;
+        border-radius: 5px;
+        margin-top: 10px;
+        background: gray;
+        overflow: hidden;
+    }
+
+    .fill {
+        height: 100%;
+        width: 0%;
+        transition: 0.3s;
+    }
+
+    .suggestions {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #cbd5f5;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Password Tool 🔐</h2>
+
+    <input type="text" id="password" placeholder="Generated password">
+
+    <div class="options">
+        <label>Length: <span id="lenVal">12</span></label>
+        <input type="range" min="6" max="20" value="12" id="length">
+
+        <label><input type="checkbox" id="uppercase" checked> Uppercase</label>
+        <label><input type="checkbox" id="numbers" checked> Numbers</label>
+        <label><input type="checkbox" id="symbols" checked> Symbols</label>
+    </div>
+
+    <button onclick="generatePassword()">Generate Password</button>
+
+    <div class="strength" id="strengthText"></div>
+
+    <div class="bar">
+        <div class="fill" id="strengthBar"></div>
+    </div>
+
+    <div class="suggestions" id="suggestions"></div>
+</div>
+
+<script>
+const passwordField = document.getElementById("password");
+const strengthText = document.getElementById("strengthText");
+const strengthBar = document.getElementById("strengthBar");
+const suggestions = document.getElementById("suggestions");
+
+document.getElementById("length").oninput = function() {
+    document.getElementById("lenVal").innerText = this.value;
+};
+
+function generatePassword() {
+    let length = document.getElementById("length").value;
+    let chars = "abcdefghijklmnopqrstuvwxyz";
+    
+    if (document.getElementById("uppercase").checked)
+        chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (document.getElementById("numbers").checked)
+        chars += "0123456789";
+    if (document.getElementById("symbols").checked)
+        chars += "@#$%^&*!";
+
+    let password = "";
+    for (let i = 0; i < length; i++) {
+        password += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    passwordField.value = password;
+    analyzePassword(password);
+}
+
+function analyzePassword(password) {
+    let score = 0;
+    let tips = [];
+
+    if (password.length >= 8) score++; else tips.push("Use at least 8 characters");
+    if (/[A-Z]/.test(password)) score++; else tips.push("Add uppercase letters");
+    if (/[a-z]/.test(password)) score++; else tips.push("Add lowercase letters");
+    if (/[0-9]/.test(password)) score++; else tips.push("Include numbers");
+    if (/[@#$%^&*!]/.test(password)) score++; else tips.push("Use special characters");
+
+    // Detect weak patterns
+    if (/123|abc|password|qwerty/i.test(password)) {
+        tips.push("Avoid common patterns");
+    }
+
+    if (score === 5) {
+        strengthText.innerText = "Strong 💪";
+        strengthBar.style.width = "100%";
+        strengthBar.style.background = "green";
+    } else if (score >= 3) {
+        strengthText.innerText = "Medium ⚠️";
+        strengthBar.style.width = "60%";
+        strengthBar.style.background = "orange";
+    } else {
+        strengthText.innerText = "Weak ❌";
+        strengthBar.style.width = "30%";
+        strengthBar.style.background = "red";
+    }
+
+    suggestions.innerHTML = tips.join("<br>");
+}
+
+// Live typing analysis
+passwordField.addEventListener("input", () => {
+    analyzePassword(passwordField.value);
+});
+</script>
+
+</body>
+</html>
